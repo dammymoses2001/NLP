@@ -9,8 +9,18 @@ const BASE_URL =
   process.env.JSONPLACEHOLDER_BASE_URL ||
   "https://jsonplaceholder.typicode.com";
 
-interface JpRequestOptions extends RequestInit {
+interface JpRequestOptions {
   method?: string;
+  headers?: Record<string, string>;
+  body?: string;
+}
+
+/** Minimal fetch response — avoids global `Response` / `RequestInit` conflicts. */
+interface HttpFetchResponse {
+  ok: boolean;
+  status: number;
+  text(): Promise<string>;
+  json(): Promise<unknown>;
 }
 
 async function jpRequest(
@@ -21,10 +31,11 @@ async function jpRequest(
   const url = `${BASE_URL}${path}`;
   console.log(`[jsonplaceholder] ${method} ${url}`);
 
-  const res = await fetch(url, {
+  const res = (await fetch(url, {
+    method,
     headers: { "Content-Type": "application/json", ...options.headers },
-    ...options,
-  });
+    body: options.body,
+  })) as HttpFetchResponse;
 
   if (!res.ok) {
     const text = await res.text().catch(() => "");
