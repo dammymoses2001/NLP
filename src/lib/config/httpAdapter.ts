@@ -18,6 +18,14 @@ interface HttpRequestOptions {
   headers?: Record<string, string>;
 }
 
+/** Minimal fetch response shape — avoids global `Response` type conflicts (e.g. Express). */
+interface HttpFetchResponse {
+  ok: boolean;
+  status: number;
+  text(): Promise<string>;
+  json(): Promise<unknown>;
+}
+
 interface ListConfig {
   method?: string;
   path: string;
@@ -66,11 +74,11 @@ export async function httpRequest({
   const url = path.startsWith("http") ? path : `${BASE_URL}${path}`;
   console.log(`[http] ${method} ${url}`);
 
-  const res = await fetch(url, {
+  const res = (await fetch(url, {
     method,
     headers: { "Content-Type": "application/json", ...headers },
     body: body != null ? JSON.stringify(body) : undefined,
-  });
+  })) as HttpFetchResponse;
 
   if (!res.ok) {
     const text = await res.text().catch(() => "");
