@@ -1,8 +1,7 @@
 import type { Request, Response } from "express";
-import type { IntentDetail } from "../types";
-import { classifyIntent } from "../lib/train";
-import { getAllIntentNames, getIntentDetail } from "../lib/config/loadIntents";
-import { listTools } from "../lib/flow/tools";
+import type { IntentDetail } from "../npl";
+import { classifyIntent, getAllIntentNames, getIntentDetail, listTools } from "../npl";
+import { ensureGlobbAuth } from "../lib/services/globb";
 
 export interface IntentMatch extends IntentDetail {
   score: number;
@@ -37,6 +36,8 @@ export const getItems = (_req: Request, res: Response) => {
 
 export const createItem = async (req: Request, res: Response) => {
   try {
+    const globbAuth = await ensureGlobbAuth();
+
     const message = req.body?.message;
     const sessionId =
       req.body?.sessionId || req.headers["x-session-id"] || undefined;
@@ -55,25 +56,31 @@ export const createItem = async (req: Request, res: Response) => {
       sessionId: sessionId as string | undefined,
       userNumber: userNumber as string | undefined,
       newChat,
+      user: globbAuth.user,
     });
 
     return res.json({
       success: true,
+      response: result.answer,
+      returnMessage: result.returnMessage ?? null,
       message,
       whatsapp: result.whatsapp ?? null,
       sessionId: result.sessionId,
       userNumber: result.userNumber ?? null,
-      response: result.answer,
-      intent: {
-        ...buildIntentMatch(result.intent, result.score),
-        response: result.answer,
-      },
+      // globbUser: globbAuth.user,
+      
+      validation: result.validation ?? null,
+      // intent: {
+      //   ...buildIntentMatch(result.intent, result.score),
+      //   response: result.answer,
+      // },
       payload: result.payload,
-      flow: result.flow,
-      completion: result.completion,
+      metrics: result.metrics ?? null,
+      // flow: result.flow,
+      // completion: result.completion,
       apiResponse: result.apiResponse ?? null,
-      utterance: result.utterance,
-      classifications: enrichClassifications(result.classifications),
+      // utterance: result.utterance,
+      // classifications: enrichClassifications(result.classifications),
     });
   } catch (err: unknown) {
     console.error("Intent classification failed:", err);
@@ -82,6 +89,13 @@ export const createItem = async (req: Request, res: Response) => {
         ? String((err as { code: string }).code)
         : undefined;
     const message = err instanceof Error ? err.message : String(err);
+    if (message.includes("Globb login")) {
+      return res.status(502).json({
+        success: false,
+        message,
+        code: "GLOBB_AUTH_FAILED",
+      });
+    }
     if (code === "FLOW_LOCKED") {
       return res.status(409).json({
         success: false,

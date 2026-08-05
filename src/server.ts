@@ -1,3 +1,4 @@
+import "./app/init";
 import express from "express";
 import "dotenv/config";
 

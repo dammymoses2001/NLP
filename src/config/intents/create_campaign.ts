@@ -1,5 +1,5 @@
-import type { IntentConfig, ParamOptionsCtx } from "../../types";
-import { fetchListFromApi } from "../../lib/config/httpAdapter";
+import { fetchListFromApi } from "../../npl/config/httpAdapter";
+import type { IntentConfig, ParamOptionsCtx } from "../../npl/types";
 
 /** Demo: load categories from your API — replace path/map with your real endpoint */
 async function fetchCategories(_ctx: ParamOptionsCtx) {
@@ -34,9 +34,9 @@ export default {
   ],
 
   openerReplies: [
-    "Great — let's create a campaign. What is the campaign title, and what are you raising funds for?",
-    "I can set up a new campaign for you. Share a name and a short goal to get started.",
-    "Ready to launch. Give me the campaign name, target amount, and a short description.",
+    "Great — let's create a campaign.",
+    "I can set up a new campaign for you.",
+    "Ready to launch a new campaign.",
   ],
 
   parameters: {

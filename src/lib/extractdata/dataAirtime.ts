@@ -1,6 +1,6 @@
-import { getNetwork } from "../train/network";
-import { addDataAirtimeSession } from "../saveData/dataAirtimeSession";
-import { extractPhoneDigits, extractAmountDigits } from "../validation";
+import { getNetwork } from "../../npl/presets/networks";
+import { saveIntentSession } from "../saveData/dataAirtimeSession";
+import { extractPhoneDigits, extractAmountDigits } from "../../npl/validation";
 
 /**
  * Extract recharge entities: amount, network, phone.
@@ -84,10 +84,10 @@ export function extractAirtimeData(message: string) {
   const entities = extractRechargeEntities(message);
 
   if (entities.complete) {
-    addDataAirtimeSession({
-      phone: entities.phone ?? undefined,
-      amount: entities.amount ?? undefined,
-      network: entities.network ?? undefined,
+    saveIntentSession("recharge", {
+      phone: entities.phone,
+      amount: entities.amount,
+      network: entities.network,
     });
   }
 

@@ -3,7 +3,8 @@
  * Used by tool execute() handlers to return real HTTP response data.
  */
 
-import type { ApiResult, CompletionResult } from "../../types";
+import { ApiResult, CompletionResult } from "../../npl";
+
 
 const BASE_URL =
   process.env.JSONPLACEHOLDER_BASE_URL ||
@@ -246,7 +247,12 @@ export function formatApiResponse(completion: CompletionResult | null): string {
   if (!completion) return "";
 
   if (!completion.ok) {
-    return `\n\nAPI call failed: ${completion.error || "unknown error"}`;
+    const failMsg = completion.returnMessage || completion.error || "unknown error";
+    return `\n\n${failMsg}`;
+  }
+
+  if (completion.returnMessage) {
+    return `\n\n${completion.returnMessage}`;
   }
 
   const api = completion.api;
