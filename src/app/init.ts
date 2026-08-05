@@ -17,7 +17,13 @@ configureNpl({
     handlers: APP_HANDLERS,
   },
   adapters: {
-    resolveUser: async () => (await getAuthSession())?.user ?? null,
+    resolveUser: async () => {
+      try {
+        return (await getAuthSession())?.user ?? null;
+      } catch {
+        return null;
+      }
+    },
     formatCompletion: formatApiResponse,
     resolveChannel: resolveWhatsAppInteractive,
   },

@@ -61,6 +61,7 @@ export interface NlpEngineConfig {
   language: string;
   threshold: number;
   forceNER: boolean;
+  /** Model file path. Defaults to <cwd>/model.nlp when omitted. */
   modelPath?: string;
 }
 
@@ -82,6 +83,14 @@ export interface NplRuntimeConfig {
   switchScore: number;
   menuMinScore: number;
 }
+
+/** User overrides — nested nlp/validation fields may be partial. */
+export type ConfigOverrides = Partial<
+  Omit<NplRuntimeConfig, "nlp" | "validation">
+> & {
+  nlp?: Partial<NlpEngineConfig>;
+  validation?: Record<string, ValidationRegistry[string]>;
+};
 
 const DEFAULT_PERSONA: PersonaConfig = {
   name: "Xel",
@@ -176,7 +185,7 @@ export function getMenuFooter(): string {
   return config.persona.menuFooter;
 }
 
-export function setConfig(partial: Partial<NplRuntimeConfig>): void {
+export function setConfig(partial: ConfigOverrides): void {
   if (partial.persona) {
     config.persona = { ...DEFAULT_PERSONA, ...partial.persona };
   }
@@ -221,6 +230,6 @@ export function resetConfig(): void {
 }
 
 /** Merge user overrides on top of defaults — the main entry used by configureNpl. */
-export function mergeConfig(overrides: Partial<NplRuntimeConfig>): void {
+export function mergeConfig(overrides: ConfigOverrides): void {
   setConfig(overrides);
 }

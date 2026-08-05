@@ -2,3 +2,13 @@ node_modules/
 dist/
 .flow-sessions.json
 .env
+*.local
+
+# Generated artifacts
+dump.rdb
+*.rdb
+model.nlp
+model.nlp.meta.json
+
+# Stray files
+Untitled

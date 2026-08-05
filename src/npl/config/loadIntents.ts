@@ -27,6 +27,7 @@ import {
   buildFetchWhatsAppItems,
   buildHttpExecute,
 } from "./httpAdapter";
+import crypto from "crypto";
 import { getHandler } from "./handlers";
 import { applyZodToParamSpec } from "../validation/registry";
 import { applyParamRules } from "../validation/buildRules";
@@ -247,6 +248,24 @@ export function registerTrainingData(manager: any): void {
 export function reloadIntents(): void {
   _tools = null;
   _configs = null;
+}
+
+/**
+ * Stable hash of the training-relevant dataset (intent names + utterances).
+ * Used by the model layer to auto-retrain only when the data actually changes.
+ */
+export function trainingSignature(): string {
+  const parts: string[] = [];
+
+  for (const sys of loadSystemIntents()) {
+    parts.push(`${sys.name}:${sys.utterances.join("|")}`);
+  }
+
+  for (const cfg of getIntentConfigs()) {
+    parts.push(`${cfg.name}:${cfg.utterances.join("|")}`);
+  }
+
+  return crypto.createHash("sha256").update(parts.join("\n")).digest("hex");
 }
 
 function serializeParamSpec(spec: ParamSpec) {

@@ -6,6 +6,7 @@
 import crypto from "crypto";
 import type { FlowState, SessionRecord } from "../types";
 import { getConfig } from "../config/configStore";
+import { createMemorySessionStore } from "../session/memoryStore";
 
 const SESSION_TTL_SEC = Number(process.env.SESSION_TTL_SEC || 30 * 60);
 
@@ -43,14 +44,15 @@ function assertSessionUser(
 }
 
 /**
- * Get the active session store — from config or Redis fallback.
+ * Get the active session store — from config or an in-memory default.
+ * Redis is opt-in: pass config.session = createRedisSessionStore() in configureNpl.
  */
+let defaultStore: import("../config/configStore").SessionStore | null = null;
 function getStore() {
   const store = getConfig().session;
   if (store) return store;
-  // Lazy-init Redis fallback (backward compat)
-  const { createRedisStore } = require("../session/legacyRedis") as typeof import("../session/legacyRedis");
-  return createRedisStore();
+  if (!defaultStore) defaultStore = createMemorySessionStore();
+  return defaultStore;
 }
 
 /** Normalize phone/user id from req.body.number */

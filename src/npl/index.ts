@@ -51,6 +51,9 @@ export { buildFetchOptions, buildHttpExecute } from "./config/httpAdapter";
 export { classifyIntent, trainOurModel } from "./runtime/classify";
 export type { ClassifyIntentOptions } from "./runtime/classify";
 
+export { handleMessage } from "./runtime/handle";
+export type { HandleMessageOptions, HandleMessageResult } from "./runtime/handle";
+
 export { ensureTrained, trainAndSave } from "./train/model";
 export { INTENTS } from "./train/intents";
 export { addTrainingData } from "./train/trainingData";
@@ -136,3 +139,19 @@ export {
   createRedisSessionStore,
 } from "./session";
 export type { RedisSessionStoreOptions } from "./session";
+
+// ── Default namespace — the "package does everything" entry point ─────
+import { configureNpl, isNplConfigured } from "./bootstrap";
+import { handleMessage } from "./runtime/handle";
+import { ensureTrained } from "./train/model";
+import { buildMenuText } from "./flow/tools";
+
+const npl = {
+  configure: configureNpl,
+  isConfigured: isNplConfigured,
+  handleMessage,
+  train: () => ensureTrained({ force: true }),
+  getMenu: buildMenuText,
+};
+
+export default npl;

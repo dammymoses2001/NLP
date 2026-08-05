@@ -177,7 +177,6 @@ export default {
     network: {
       preset: "network",
       ask: "Which network should I recharge?",
-      extract: () => null,
       fetchOptions: fetchNetworks,
       whatsapp: {
         buttonText: "Pick network",

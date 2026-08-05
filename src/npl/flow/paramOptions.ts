@@ -44,8 +44,19 @@ export async function resolveParamOptions(
   }
 
   if (typeof param.fetchOptions === "function") {
-    const raw = await param.fetchOptions(ctx);
-    return normalizeOptions(raw);
+    let raw: unknown;
+    try {
+      raw = await param.fetchOptions(ctx);
+    } catch (err) {
+      console.warn(
+        `[npl] fetchOptions failed for a parameter (falling back to static options): ${
+          (err as Error)?.message ?? err
+        }`,
+      );
+      raw = null;
+    }
+    const options = normalizeOptions(raw);
+    if (options.length) return options;
   }
 
   if (Array.isArray(param.enum) && param.enum.length) {

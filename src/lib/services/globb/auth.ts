@@ -3,12 +3,17 @@ import { clearAuthSession, getAuthSession, saveAuthSession } from "./authStore";
 import { globbAuthClient } from "./client";
 
 const HARDCODED_LOGIN = {
-  phoneNumber: process.env.GLOBB_PHONE || "08134097345",
-  password: process.env.GLOBB_PASSWORD || "Password@1",
+  phoneNumber: process.env.GLOBB_PHONE || "",
+  password: process.env.GLOBB_PASSWORD || "",
   strategy: "local" as const,
 };
 
 export async function login(): Promise<GlobbAuthSession> {
+  if (!HARDCODED_LOGIN.phoneNumber || !HARDCODED_LOGIN.password) {
+    throw new Error(
+      "Globb credentials missing — set GLOBB_PHONE and GLOBB_PASSWORD in .env",
+    );
+  }
   const { data } = await globbAuthClient.post<GlobbLoginResponse>(
     "/authentication",
     HARDCODED_LOGIN,

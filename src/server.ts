@@ -12,7 +12,7 @@ app.use(express.json());
 app.use("/api/items", itemsRoutes);
 
 app.get("/", async (_req, res) => {
-  let redis = "unknown";
+  let redis = "unavailable";
   try {
     const client = await connectRedis();
     redis = (await client.ping()) === "PONG" ? "ok" : "error";
@@ -27,14 +27,13 @@ async function start() {
     await connectRedis();
     console.log("Redis connected");
   } catch (err) {
-    console.error(
-      "Redis connection failed:",
+    console.warn(
+      "Redis unavailable — using in-memory sessions:",
       err instanceof Error ? err.message : String(err),
     );
-    console.error(
-      "Start Redis (e.g. brew services start redis) or set REDIS_URL",
+    console.warn(
+      "Sessions won't survive a restart. Install Redis (brew services start redis) or set REDIS_URL for persistence.",
     );
-    process.exit(1);
   }
 
   app.listen(PORT, () => {

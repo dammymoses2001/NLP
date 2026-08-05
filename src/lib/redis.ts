@@ -9,9 +9,10 @@ export function getRedis(): Redis {
   if (client) return client;
 
   client = new Redis(REDIS_URL, {
-    maxRetriesPerRequest: 3,
+    maxRetriesPerRequest: 1,
     lazyConnect: true,
-    enableReadyCheck: true,
+    connectTimeout: 1500,
+    retryStrategy: (times) => (times > 2 ? null : times * 100),
   });
 
   client.on("error", (err) => {

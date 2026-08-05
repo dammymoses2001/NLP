@@ -51,8 +51,17 @@ export async function resolveWhatsAppItems(
   let items: WhatsAppInteractiveItem[] = [];
 
   if (typeof config.fetchItems === "function") {
-    const raw = await config.fetchItems(ctx);
-    items = normalizeRawItems(raw);
+    try {
+      const raw = await config.fetchItems(ctx);
+      items = normalizeRawItems(raw);
+    } catch (err) {
+      console.warn(
+        `[npl] fetchItems failed (falling back to static items): ${
+          (err as Error)?.message ?? err
+        }`,
+      );
+      if (config.items?.length) items = normalizeWhatsAppItems(config.items);
+    }
   } else if (config.items?.length) {
     items = normalizeWhatsAppItems(config.items);
   }

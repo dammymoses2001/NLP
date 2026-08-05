@@ -1,13 +1,25 @@
 {
   "name": "npl-xel",
   "version": "1.0.0",
-  "description": "Express app with nodemon, routes and controllers",
-  "main": "dist/server.js",
+  "description": "Config-driven multi-turn NLP agent runtime — slot filling, confirm/edit UX, WhatsApp UI, auto-training",
+  "main": "dist/npl/index.js",
+  "types": "dist/npl/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/npl/index.d.ts",
+      "require": "./dist/npl/index.js"
+    }
+  },
+  "files": [
+    "dist/npl"
+  ],
   "scripts": {
-    "build": "tsc",
+    "build": "tsc -p tsconfig.build.json",
     "start": "node dist/server.js",
     "dev": "nodemon",
-    "train": "tsx src/npl/train/train-cli.ts"
+    "train": "tsx src/npl/train/train-cli.ts",
+    "test": "tsx --test src/npl/runtime/handle.test.ts src/npl/train/model.test.ts src/npl/flow/paramOptions.test.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@nlpjs/builtin-compromise": "5.0.0-alpha.5",

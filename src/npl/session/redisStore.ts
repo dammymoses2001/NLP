@@ -44,9 +44,10 @@ export function createRedisSessionStore(
     if (redisClient) return redisClient;
     const Redis = (await import("ioredis")).default;
     redisClient = new Redis(redisUrl, {
-      maxRetriesPerRequest: 3,
+      maxRetriesPerRequest: 1,
       lazyConnect: true,
-      enableReadyCheck: true,
+      connectTimeout: 1500,
+      retryStrategy: (times) => (times > 2 ? null : times * 100),
     });
     redisClient.on("error", (err: unknown) => {
       console.error("[redis]", err instanceof Error ? err.message : String(err));
